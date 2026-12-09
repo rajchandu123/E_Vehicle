@@ -45,6 +45,9 @@ export function BatteryHealthPage() {
     firestoreBatteryRepo
       .getSnapshots(uid, activeVehicle.id)
       .then((rows) => setSnapshots(rows))
+      .catch(() => {
+        setSnapshots([]);
+      })
       .finally(() => setLoading(false));
   }, [activeVehicle]);
 

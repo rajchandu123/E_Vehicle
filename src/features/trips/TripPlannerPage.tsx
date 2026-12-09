@@ -46,6 +46,7 @@ export function TripPlannerPage() {
   const [routePreset, setRoutePreset] = useState<RecommendationPreset>(preset);
 
   const [corridor, setCorridor] = useState<RouteCorridor>(SEEDED_CORRIDORS[0]);
+  const [routeStations, setRouteStations] = useState<typeof stations>([]);
   const [routingLoading, setRoutingLoading] = useState(false);
   const [routingError, setRoutingError] = useState<string | null>(null);
   const [loggingTrip, setLoggingTrip] = useState(false);
@@ -54,12 +55,49 @@ export function TripPlannerPage() {
   const mapRef = useRef<L.Map | null>(null);
   const layerRef = useRef<L.LayerGroup | null>(null);
 
+  const combinedStations = useMemo(() => {
+    const map = new Map(stations.map((s) => [s.id, s]));
+    for (const extra of routeStations) {
+      if (!map.has(extra.id)) map.set(extra.id, extra);
+    }
+    return Array.from(map.values());
+  }, [stations, routeStations]);
+
   const fetchOsrmRoute = async (src: string, dst: string) => {
     setRoutingLoading(true);
     setRoutingError(null);
     try {
       const res = await liveApi.fetchRoute(src, dst);
       setCorridor(res.corridor);
+
+      const first = res.corridor.waypoints[0]?.location;
+      const last =
+        res.corridor.waypoints[res.corridor.waypoints.length - 1]?.location;
+      const outsidePilotBox =
+        res.corridor.distanceKm > 180 ||
+        (first &&
+          (first.lat < 12.1 ||
+            first.lat > 13.5 ||
+            first.lng < 75.5 ||
+            first.lng > 78.0)) ||
+        (last &&
+          (last.lat < 12.1 ||
+            last.lat > 13.5 ||
+            last.lng < 75.5 ||
+            last.lng > 78.0));
+
+      if (outsidePilotBox) {
+        try {
+          const along = await liveApi.fetchStationsAlongWaypoints(
+            res.corridor.waypoints
+          );
+          setRouteStations(along);
+        } catch {
+          setRouteStations([]);
+        }
+      } else {
+        setRouteStations([]);
+      }
     } catch (err) {
       setRoutingError(
         err instanceof Error ? err.message : 'Unable to fetch OSRM route.'
@@ -92,7 +130,7 @@ export function TripPlannerPage() {
         preset: routePreset,
       },
       activeVehicle,
-      stations,
+      combinedStations,
       singleRouteProvider
     );
   }, [
@@ -107,7 +145,7 @@ export function TripPlannerPage() {
     weather,
     rangeInput.ambientTempC,
     routePreset,
-    stations,
+    combinedStations,
   ]);
 
   // Initialize & update Leaflet trip map

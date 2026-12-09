@@ -40,6 +40,9 @@ export function InsurancePage() {
     firestoreClaimRepo
       .listClaims(uid, activeVehicle.id)
       .then(setClaims)
+      .catch(() => {
+        setClaims([]);
+      })
       .finally(() => setLoading(false));
   }, [activeVehicle]);
 

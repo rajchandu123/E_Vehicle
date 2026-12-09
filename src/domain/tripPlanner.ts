@@ -219,7 +219,7 @@ export function planTrip(
             bestKm = wp.kmFromStart;
           }
         }
-        if (bestDist <= 22) {
+        if (bestDist <= 35) {
           kmAlongRoute = bestKm;
         }
       }
@@ -252,8 +252,8 @@ export function planTrip(
   let totalChargingMinutes = 0;
   let totalCostInr = 0;
 
-  // Greedy safe-horizon planner (up to 4 stops)
-  for (let guard = 0; guard < 4; guard++) {
+  // Greedy safe-horizon planner (up to 14 stops for long inter-city highways)
+  for (let guard = 0; guard < 14; guard++) {
     const remainingKm = corridor.distanceKm - currentKm;
     const socNeededToEnd =
       ((remainingKm * whPerKm) / 1000 / vehicle.usableKwh) * 100;

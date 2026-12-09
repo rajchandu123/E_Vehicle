@@ -115,9 +115,22 @@ export function AssistantPage() {
         const src = structuredQuery.sourceLocation || 'Bengaluru';
         const dst = structuredQuery.targetLocation || 'Mysuru';
         let corridor = SEEDED_CORRIDORS[0];
+        let tripStations = stations;
         try {
           const osrmRes = await liveApi.fetchRoute(src, dst);
           corridor = osrmRes.corridor;
+          if (corridor.distanceKm > 180) {
+            const along = await liveApi
+              .fetchStationsAlongWaypoints(corridor.waypoints)
+              .catch(() => []);
+            if (along.length > 0) {
+              const map = new Map(stations.map((s) => [s.id, s]));
+              for (const st of along) {
+                if (!map.has(st.id)) map.set(st.id, st);
+              }
+              tripStations = Array.from(map.values());
+            }
+          }
         } catch {
           // Use seeded corridor if OSRM unavailable
         }
@@ -130,7 +143,7 @@ export function AssistantPage() {
             preset: structuredQuery.preset ?? 'balanced',
           },
           activeVehicle,
-          stations,
+          tripStations,
           {
             providerName: 'Active Corridor',
             listAvailableRoutes: () => [corridor],

@@ -59,6 +59,9 @@ export function PassportPage() {
     firestorePassportRepo
       .getEvents(uid, activeVehicle.id)
       .then((list) => refreshChain(list))
+      .catch(() => {
+        setEvents([]);
+      })
       .finally(() => setLoading(false));
   }, [activeVehicle]);
 

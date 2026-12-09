@@ -42,6 +42,9 @@ export function AnalyticsPage() {
     firestoreTripRepo
       .listTrips(uid, activeVehicle.id)
       .then(setTrips)
+      .catch(() => {
+        setTrips([]);
+      })
       .finally(() => setLoading(false));
   }, [activeVehicle]);
 
@@ -97,9 +100,17 @@ export function AnalyticsPage() {
   };
 
   const handleDelete = async (id: string) => {
-    await firestoreTripRepo.deleteTrip(id);
-    setTrips((prev) => prev.filter((t) => t.id !== id));
-    addToast({ title: 'Trip removed', tone: 'info' });
+    try {
+      await firestoreTripRepo.deleteTrip(id);
+      setTrips((prev) => prev.filter((t) => t.id !== id));
+      addToast({ title: 'Trip removed', tone: 'info' });
+    } catch (err) {
+      addToast({
+        title: 'Unable to delete trip',
+        detail: err instanceof Error ? err.message : 'Firestore error',
+        tone: 'error',
+      });
+    }
   };
 
   if (!activeVehicle) {

@@ -284,7 +284,7 @@ export function ChargingPage() {
             onClick={() => void handleRefresh()}
           >
             <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            <span>{refreshing ? 'Syncing...' : 'Refresh Live OSM'}</span>
+            <span>{refreshing ? 'Syncing...' : 'Refresh Chargers'}</span>
           </RippleButton>
           <RippleButton
             variant="primary"
@@ -292,7 +292,7 @@ export function ChargingPage() {
             onClick={trigger55PercentDemo}
           >
             <BatteryCharging className="w-4 h-4" />
-            <span>55% Scenario</span>
+            <span>Check 55% Range</span>
           </RippleButton>
         </div>
       </div>
@@ -302,7 +302,7 @@ export function ChargingPage() {
           role="alert"
           className="p-4 rounded-[16px] bg-[var(--cs-error-container)] text-xs text-[var(--cs-error)] flex flex-wrap items-center justify-between gap-3"
         >
-          <span>Live OpenStreetMap sync warning: {stationsError}</span>
+          <span>Live station sync notice: {stationsError}</span>
           <RippleButton
             variant="secondary"
             size="sm"
@@ -315,11 +315,11 @@ export function ChargingPage() {
 
       {/* Filter & Preset Toolbar */}
       <TonalCard padding="sm" className="space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
           <div
             role="group"
             aria-label="Recommendation ranking preset"
-            className="flex flex-wrap items-center gap-1 p-1 rounded-[14px] bg-[var(--cs-surface-2)]"
+            className="flex flex-wrap sm:flex-nowrap items-center gap-1 p-1 rounded-[14px] bg-[var(--cs-surface-2)] shrink-0"
           >
             {PRESETS.map((p) => (
               <button

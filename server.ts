@@ -60,6 +60,16 @@ const KNOWN_PLACES: Record<string, { label: string; lat: number; lng: number }> 
   coorg: { label: 'Madikeri (Coorg)', lat: 12.4244, lng: 75.7382 },
   hassan: { label: 'Hassan', lat: 13.0033, lng: 76.1004 },
   tumakuru: { label: 'Tumakuru', lat: 13.3379, lng: 77.1173 },
+  delhi: { label: 'New Delhi', lat: 28.6139, lng: 77.209 },
+  'new delhi': { label: 'New Delhi', lat: 28.6139, lng: 77.209 },
+  bihar: { label: 'Patna, Bihar', lat: 25.5941, lng: 85.1376 },
+  patna: { label: 'Patna, Bihar', lat: 25.5941, lng: 85.1376 },
+  mumbai: { label: 'Mumbai', lat: 19.076, lng: 72.8777 },
+  pune: { label: 'Pune', lat: 18.5204, lng: 73.8567 },
+  chennai: { label: 'Chennai', lat: 13.0827, lng: 80.2707 },
+  hyderabad: { label: 'Hyderabad', lat: 17.385, lng: 78.4867 },
+  kochi: { label: 'Kochi', lat: 9.9312, lng: 76.2673 },
+  jaipur: { label: 'Jaipur', lat: 26.9124, lng: 75.7873 },
 };
 
 function haversineKm(

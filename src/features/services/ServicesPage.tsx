@@ -59,7 +59,12 @@ export function ServicesPage() {
     }
     const uid = auth.currentUser?.uid;
     if (uid) {
-      void firestoreServiceBookingRepo.listBookings(uid).then(setBookings);
+      void firestoreServiceBookingRepo
+        .listBookings(uid)
+        .then(setBookings)
+        .catch(() => {
+          // Keep empty list cleanly if offline/unverified
+        });
     }
   }, []);
 
@@ -105,11 +110,19 @@ export function ServicesPage() {
   };
 
   const handleCancel = async (id: string) => {
-    await firestoreServiceBookingRepo.cancelBooking(id);
-    setBookings((prev) =>
-      prev.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b))
-    );
-    addToast({ title: 'Booking cancelled', tone: 'info' });
+    try {
+      await firestoreServiceBookingRepo.cancelBooking(id);
+      setBookings((prev) =>
+        prev.map((b) => (b.id === id ? { ...b, status: 'cancelled' } : b))
+      );
+      addToast({ title: 'Booking cancelled', tone: 'info' });
+    } catch (err) {
+      addToast({
+        title: 'Unable to cancel booking',
+        detail: err instanceof Error ? err.message : 'Firestore error',
+        tone: 'error',
+      });
+    }
   };
 
   if (!activeVehicle) {
