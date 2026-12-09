@@ -1,16 +1,15 @@
-import { LogOut, Moon, Settings as SettingsIcon, Sun } from 'lucide-react';
+import { LogOut, Palette, Settings as SettingsIcon } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { RippleButton } from '../../components/RippleButton';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { TonalCard } from '../../components/TonalCard';
 import { RecommendationPreset } from '../../domain/types';
-import { ThemeMode, useAppStore } from '../../store/useAppStore';
+import { useAppStore } from '../../store/useAppStore';
 
 export function SettingsPage() {
   const navigate = useNavigate();
   const {
-    theme,
-    setTheme,
     activeUser,
     updateSignedInProfile,
     logoutAccount,
@@ -136,34 +135,15 @@ export function SettingsPage() {
 
         <TonalCard className="space-y-5">
           <h2 className="font-display text-lg font-semibold flex items-center gap-2">
-            {theme === 'dark' ? (
-              <Moon className="w-4 h-4 text-[var(--cs-primary)]" />
-            ) : (
-              <Sun className="w-4 h-4 text-[var(--cs-primary)]" />
-            )}
-            <span>Appearance &amp; Session</span>
+            <Palette className="w-4 h-4 text-[var(--cs-primary)]" />
+            <span>EV Cockpit Theme &amp; Session</span>
           </h2>
 
           <div>
             <span className="block text-xs font-medium text-[var(--cs-muted)] mb-2">
-              Theme Mode
+              Cockpit Palette
             </span>
-            <div className="grid grid-cols-3 gap-2 p-1 rounded-[14px] bg-[var(--cs-surface-2)]">
-              {(['dark', 'light', 'system'] as ThemeMode[]).map((mode) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setTheme(mode)}
-                  className={`min-h-[38px] rounded-[10px] text-xs font-medium capitalize cursor-pointer ${
-                    theme === mode
-                      ? 'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)]'
-                      : 'text-[var(--cs-muted)]'
-                  }`}
-                >
-                  {mode}
-                </button>
-              ))}
-            </div>
+            <ThemeSwitcher variant="grid" />
           </div>
 
           <div className="pt-4 border-t border-[var(--cs-outline)] space-y-3">

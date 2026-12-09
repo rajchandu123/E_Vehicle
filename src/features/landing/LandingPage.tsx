@@ -9,6 +9,7 @@ import {
 import React, { useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { RippleButton } from '../../components/RippleButton';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { TonalCard } from '../../components/TonalCard';
 import { SEED_VEHICLES } from '../../data/seed/vehicles';
 import { estimateRange } from '../../domain/range';
@@ -192,7 +193,8 @@ export function LandingPage() {
             </Link>
           </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
+          <div className="flex items-center gap-2.5 shrink-0">
+            <ThemeSwitcher />
             <RippleButton
               variant="primary"
               size="sm"

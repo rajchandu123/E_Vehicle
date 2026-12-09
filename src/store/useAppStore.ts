@@ -1,9 +1,11 @@
 import {
   createUserWithEmailAndPassword,
+  getRedirectResult,
   onAuthStateChanged,
   sendEmailVerification,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   updateProfile,
   User as FirebaseUser,
@@ -31,7 +33,12 @@ import { auth, googleProvider } from '../lib/firebase';
 import { liveApi, LiveWeather } from '../services/liveApi';
 import { TelemetrySimulator } from '../services/orchestrators';
 
-export type ThemeMode = 'dark' | 'light' | 'system';
+export type ThemeMode =
+  | 'obsidian'
+  | 'cobalt'
+  | 'amber'
+  | 'titanium'
+  | 'system';
 export type LayoutMode = 'desktop' | 'mobile' | 'car';
 
 export interface ToastMessage {
@@ -99,7 +106,7 @@ interface AppState {
   refreshVerificationStatus: () => Promise<boolean>;
   logoutAccount: () => Promise<void>;
   updateSignedInProfile: (patch: ProfilePatchPayload) => Promise<UserProfile>;
-  setTheme: (theme: ThemeMode) => void;
+  setTheme: (theme: ThemeMode, origin?: { x: number; y: number }) => void;
   setLayoutMode: (mode: LayoutMode) => void;
   setActiveVehicle: (vehicleId: string) => void;
   addVehicleAndSelect: (input: Omit<Vehicle, 'id'>) => Promise<Vehicle>;
@@ -135,15 +142,52 @@ const DEFAULT_RANGE_INPUT: RangeInput = {
   safetyBufferPercent: 20,
 };
 
-function applyThemeToDocument(theme: ThemeMode): void {
+function resolveEffectiveTheme(
+  theme: ThemeMode
+): 'obsidian' | 'cobalt' | 'amber' | 'titanium' {
+  if (theme === 'system') {
+    const prefersDark =
+      typeof window !== 'undefined' &&
+      window.matchMedia &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches;
+    return prefersDark ? 'obsidian' : 'titanium';
+  }
+  return theme;
+}
+
+function applyThemeToDocument(
+  theme: ThemeMode,
+  origin?: { x: number; y: number }
+): void {
   try {
     localStorage.setItem('chargesense_theme', theme);
-    const useDark =
-      theme === 'dark' ||
-      (theme === 'system' &&
-        window.matchMedia &&
-        window.matchMedia('(prefers-color-scheme: dark)').matches);
-    document.documentElement.classList.toggle('dark', useDark);
+    const effective = resolveEffectiveTheme(theme);
+    const useDark = effective !== 'titanium';
+
+    const applyDom = () => {
+      const root = document.documentElement;
+      root.classList.toggle('dark', useDark);
+      root.setAttribute('data-cs-theme', effective);
+    };
+
+    const reduceMotion =
+      window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const docWithTransition = document as Document & {
+      startViewTransition?: (cb: () => void) => unknown;
+    };
+
+    if (
+      origin &&
+      !reduceMotion &&
+      typeof docWithTransition.startViewTransition === 'function'
+    ) {
+      document.documentElement.style.setProperty('--cs-theme-x', `${origin.x}px`);
+      document.documentElement.style.setProperty('--cs-theme-y', `${origin.y}px`);
+      docWithTransition.startViewTransition(applyDom);
+    } else {
+      applyDom();
+    }
   } catch {
     // ignore in non-browser tests
   }
@@ -152,13 +196,21 @@ function applyThemeToDocument(theme: ThemeMode): void {
 function readInitialTheme(): ThemeMode {
   try {
     const stored = localStorage.getItem('chargesense_theme');
-    if (stored === 'dark' || stored === 'light' || stored === 'system') {
+    if (
+      stored === 'obsidian' ||
+      stored === 'cobalt' ||
+      stored === 'amber' ||
+      stored === 'titanium' ||
+      stored === 'system'
+    ) {
       return stored;
     }
+    if (stored === 'dark') return 'obsidian';
+    if (stored === 'light') return 'titanium';
   } catch {
     // ignore
   }
-  return 'dark';
+  return 'obsidian';
 }
 
 function readInitialVehicleId(): string | null {
@@ -203,9 +255,15 @@ function formatFirebaseAuthError(err: unknown): string {
     typeof err === 'object' && err !== null && 'code' in err
       ? String((err as { code: unknown }).code)
       : '';
+  const host =
+    typeof window !== 'undefined' ? window.location.hostname : 'this domain';
   switch (code) {
     case 'auth/operation-not-allowed':
-      return 'Email/Password sign-in is not enabled in Firebase Console yet. Use "Continue with Google" below, or enable Email/Password under Firebase Console → Authentication → Sign-in method.';
+      return 'Email/Password sign-in is not enabled in Firebase Console yet. Tap "Continue with Google" above for instant access, or ask the site admin to enable Email/Password under Firebase Console → Authentication → Sign-in method.';
+    case 'auth/unauthorized-domain':
+      return `Google Sign-In cannot run on "${host}" until this domain is allowlisted under Firebase Console → Authentication → Settings → Authorized domains.`;
+    case 'auth/popup-blocked':
+      return 'Pop-up was blocked by your browser. Allow pop-ups for this site and tap "Continue with Google" again.';
     case 'auth/email-already-in-use':
       return 'An account with this email already exists. Switch to Sign In.';
     case 'auth/invalid-credential':
@@ -251,7 +309,16 @@ export const useAppStore = create<AppState>((set, get) => ({
 
   init: async () => {
     if (get().initialized || authUnsubscribe) return;
+    applyThemeToDocument(get().theme);
     set({ initialized: true, loading: true });
+
+    void getRedirectResult(auth).catch((err) => {
+      get().addToast({
+        title: 'Google sign-in redirect error',
+        detail: formatFirebaseAuthError(err),
+        tone: 'error',
+      });
+    });
 
     // Fetch live Open-Meteo ambient weather immediately
     liveApi
@@ -437,10 +504,20 @@ export const useAppStore = create<AppState>((set, get) => ({
       const cred = await signInWithPopup(auth, googleProvider);
       get().addToast({
         title: `Signed in as ${cred.user.displayName || cred.user.email}`,
-        detail: 'Cloud Firestore workspace active.',
+        detail: 'EV garage and digital passport synced.',
         tone: 'success',
       });
     } catch (err) {
+      const code =
+        typeof err === 'object' && err !== null && 'code' in err
+          ? String((err as { code: unknown }).code)
+          : '';
+      const isTopLevelWindow =
+        typeof window !== 'undefined' && window.self === window.top;
+      if (code === 'auth/popup-blocked' && isTopLevelWindow) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
       throw new Error(formatFirebaseAuthError(err));
     }
   },
@@ -562,8 +639,8 @@ export const useAppStore = create<AppState>((set, get) => ({
     return updated;
   },
 
-  setTheme: (theme) => {
-    applyThemeToDocument(theme);
+  setTheme: (theme, origin) => {
+    applyThemeToDocument(theme, origin);
     set({ theme });
   },
 

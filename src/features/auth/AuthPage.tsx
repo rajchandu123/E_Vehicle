@@ -15,6 +15,7 @@ import {
 import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { RippleButton } from '../../components/RippleButton';
+import { ThemeSwitcher } from '../../components/ThemeSwitcher';
 import { TonalCard } from '../../components/TonalCard';
 import { LoginInputSchema, RegisterInputSchema } from '../../domain/schemas';
 import { useAppStore } from '../../store/useAppStore';
@@ -57,6 +58,7 @@ export function AuthPage() {
 
   const [submitting, setSubmitting] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
+  const [showEmailAuth, setShowEmailAuth] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
@@ -197,13 +199,16 @@ export function AuthPage() {
           >
             ChargeSense
           </Link>
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--cs-muted)] hover:text-[var(--cs-text)] whitespace-nowrap shrink-0"
-          >
-            <ArrowLeft className="w-4 h-4" />
-            <span>Back to Overview</span>
-          </Link>
+          <div className="flex items-center gap-3 shrink-0">
+            <ThemeSwitcher />
+            <Link
+              to="/"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-[var(--cs-muted)] hover:text-[var(--cs-text)] whitespace-nowrap shrink-0"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              <span>Back to Overview</span>
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -347,74 +352,36 @@ export function AuthPage() {
               </TonalCard>
             ) : (
               <TonalCard padding="lg" className="space-y-5">
-                <RippleButton
-                  type="button"
-                  variant="primary"
-                  size="lg"
-                  disabled={googleLoading}
-                  onClick={handleGoogleSignIn}
-                  className="w-full"
-                >
-                  <svg
-                    className="w-4 h-4 shrink-0"
-                    viewBox="0 0 24 24"
-                    aria-hidden="true"
-                  >
-                    <path
-                      fill="currentColor"
-                      d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
-                    />
-                  </svg>
-                  <span>
-                    {googleLoading
-                      ? 'Connecting to Google...'
-                      : 'Continue with Google'}
-                  </span>
-                </RippleButton>
-
-                <div className="relative flex items-center justify-center">
-                  <span className="h-px flex-1 bg-[var(--cs-outline)]" />
-                  <span className="px-3 text-xs text-[var(--cs-muted)]">
-                    or continue with email
-                  </span>
-                  <span className="h-px flex-1 bg-[var(--cs-outline)]" />
-                </div>
-
-                {/* Segmented Mode Switch */}
-                <div
-                  role="tablist"
-                  aria-label="Authentication mode"
-                  className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-[var(--cs-surface-2)]"
-                >
-                  <button
+                <div className="space-y-2">
+                  <RippleButton
                     type="button"
-                    role="tab"
-                    aria-selected={mode === 'login'}
-                    onClick={() => switchMode('login')}
-                    className={`min-h-[40px] rounded-[9px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                      mode === 'login'
-                        ? 'bg-[var(--cs-surface-1)] text-[var(--cs-text)] shadow-sm'
-                        : 'text-[var(--cs-muted)] hover:text-[var(--cs-text)]'
-                    }`}
+                    variant="primary"
+                    size="lg"
+                    disabled={googleLoading}
+                    onClick={handleGoogleSignIn}
+                    className="w-full"
                   >
-                    <LogIn className="w-3.5 h-3.5" />
-                    <span>Sign In</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={mode === 'register'}
-                    onClick={() => switchMode('register')}
-                    className={`min-h-[40px] rounded-[9px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
-                      mode === 'register'
-                        ? 'bg-[var(--cs-surface-1)] text-[var(--cs-text)] shadow-sm'
-                        : 'text-[var(--cs-muted)] hover:text-[var(--cs-text)]'
-                    }`}
-                  >
-                    <UserPlus className="w-3.5 h-3.5" />
-                    <span>Register</span>
-                  </button>
+                    <svg
+                      className="w-4 h-4 shrink-0"
+                      viewBox="0 0 24 24"
+                      aria-hidden="true"
+                    >
+                      <path
+                        fill="currentColor"
+                        d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
+                      />
+                    </svg>
+                    <span>
+                      {googleLoading
+                        ? 'Connecting to Google...'
+                        : mode === 'register'
+                        ? 'Continue with Google (Instant Account)'
+                        : 'Continue with Google'}
+                    </span>
+                  </RippleButton>
+                  <p className="text-[11px] text-center text-[var(--cs-muted)]">
+                    Recommended · Creates &amp; verifies your EV garage automatically
+                  </p>
                 </div>
 
                 {successBanner && (
@@ -430,14 +397,80 @@ export function AuthPage() {
                 {errorMsg && (
                   <div
                     role="alert"
-                    className="p-3.5 rounded-[12px] bg-[var(--cs-error-container)] text-xs text-[var(--cs-error)] leading-relaxed"
+                    className="p-3.5 rounded-[12px] bg-[var(--cs-error-container)] text-xs text-[var(--cs-error)] leading-relaxed space-y-2.5"
                   >
-                    {errorMsg}
+                    <p>{errorMsg}</p>
+                    {errorMsg.includes('Email/Password sign-in is not enabled') && (
+                      <button
+                        type="button"
+                        onClick={() => void handleGoogleSignIn()}
+                        disabled={googleLoading}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[8px] bg-[var(--cs-primary)] text-[var(--cs-primary-ink)] font-semibold text-xs cursor-pointer"
+                      >
+                        Continue with Google instead →
+                      </button>
+                    )}
                   </div>
                 )}
 
-                {mode === 'register' ? (
-                  <form onSubmit={handleRegister} className="space-y-4">
+                <div className="relative flex items-center justify-center">
+                  <span className="h-px flex-1 bg-[var(--cs-outline)]" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEmailAuth((v) => !v);
+                      setErrorMsg(null);
+                    }}
+                    className="px-3 text-xs font-medium text-[var(--cs-muted)] hover:text-[var(--cs-text)] cursor-pointer"
+                  >
+                    {showEmailAuth
+                      ? 'Hide email & password form'
+                      : 'Or use email & password →'}
+                  </button>
+                  <span className="h-px flex-1 bg-[var(--cs-outline)]" />
+                </div>
+
+                {showEmailAuth && (
+                  <div className="space-y-4">
+                    {/* Segmented Mode Switch */}
+                    <div
+                      role="tablist"
+                      aria-label="Authentication mode"
+                      className="grid grid-cols-2 gap-1 p-1 rounded-[12px] bg-[var(--cs-surface-2)]"
+                    >
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={mode === 'login'}
+                        onClick={() => switchMode('login')}
+                        className={`min-h-[40px] rounded-[9px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                          mode === 'login'
+                            ? 'bg-[var(--cs-surface-1)] text-[var(--cs-text)] shadow-sm'
+                            : 'text-[var(--cs-muted)] hover:text-[var(--cs-text)]'
+                        }`}
+                      >
+                        <LogIn className="w-3.5 h-3.5" />
+                        <span>Sign In</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={mode === 'register'}
+                        onClick={() => switchMode('register')}
+                        className={`min-h-[40px] rounded-[9px] text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors ${
+                          mode === 'register'
+                            ? 'bg-[var(--cs-surface-1)] text-[var(--cs-text)] shadow-sm'
+                            : 'text-[var(--cs-muted)] hover:text-[var(--cs-text)]'
+                        }`}
+                      >
+                        <UserPlus className="w-3.5 h-3.5" />
+                        <span>Register</span>
+                      </button>
+                    </div>
+
+                    {mode === 'register' ? (
+                      <form onSubmit={handleRegister} className="space-y-4">
                     <div>
                       <label
                         htmlFor="reg-name"
@@ -634,6 +667,8 @@ export function AuthPage() {
                       {submitting ? 'Signing In...' : 'Sign In with Email'}
                     </RippleButton>
                   </form>
+                )}
+                  </div>
                 )}
               </TonalCard>
             )}

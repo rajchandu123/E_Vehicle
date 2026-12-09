@@ -9,13 +9,11 @@ import {
   LogOut,
   MessageSquare,
   Monitor,
-  Moon,
   Route,
   Settings,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
-  Sun,
   TrendingUp,
   Wrench,
   Zap,
@@ -24,6 +22,7 @@ import React from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { LayoutMode, useAppStore } from '../../store/useAppStore';
 import { RippleButton } from '../RippleButton';
+import { ThemeSwitcher } from '../ThemeSwitcher';
 
 interface NavItem {
   to: string;
@@ -55,8 +54,6 @@ export function AppShell() {
   const navigate = useNavigate();
   const location = useLocation();
   const {
-    theme,
-    setTheme,
     layoutMode,
     setLayoutMode,
     activeUser,
@@ -66,10 +63,6 @@ export function AppShell() {
     trigger55PercentDemo,
     logoutAccount,
   } = useAppStore();
-
-  const toggleTheme = () => {
-    setTheme(theme === 'dark' ? 'light' : 'dark');
-  };
 
   const cycleLayout = (mode: LayoutMode) => {
     setLayoutMode(mode);
@@ -120,6 +113,7 @@ export function AppShell() {
                 {rangeBand ? `${rangeBand.minKm}–${rangeBand.maxKm} km` : '--'}
               </span>
             </div>
+            <ThemeSwitcher />
             <RippleButton
               variant="tonal"
               size="car"
@@ -390,18 +384,7 @@ export function AppShell() {
                   Desktop
                 </button>
               )}
-              <button
-                type="button"
-                onClick={toggleTheme}
-                aria-label={`Switch to ${theme === 'dark' ? 'light' : 'dark'} theme`}
-                className="min-h-[40px] min-w-[40px] inline-flex items-center justify-center rounded-[10px] text-[var(--cs-muted)] hover:text-[var(--cs-text)] hover:bg-[var(--cs-surface-2)] cursor-pointer"
-              >
-                {theme === 'dark' ? (
-                  <Sun className="w-4 h-4" />
-                ) : (
-                  <Moon className="w-4 h-4" />
-                )}
-              </button>
+              <ThemeSwitcher />
 
               <RippleButton
                 variant="primary"
