@@ -9,7 +9,6 @@ import {
 import { QRCodeSVG } from 'qrcode.react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { firestorePassportRepo } from '../../data/firestoreRepositories';
@@ -90,7 +89,7 @@ export function PassportPage() {
       setSummary('');
       setShowAdd(false);
       addToast({
-        title: 'SHA-256 record sealed in Cloud Firestore',
+        title: 'SHA-256 record sealed to passport',
         tone: 'success',
       });
     } catch (err) {
@@ -164,15 +163,11 @@ export function PassportPage() {
     <div className="space-y-6">
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>{activeVehicle.registrationNumber}</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="deterministic" />
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)] font-mono-nums">
+            {activeVehicle.registrationNumber} · Tamper-Evident Ownership Record
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            EV Digital Passport (SHA-256 Hash Chain)
+            EV Digital Passport (SHA-256)
           </h1>
         </div>
 
@@ -341,7 +336,7 @@ export function PassportPage() {
                 }`}
               >
                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                  <span className="font-medium text-[var(--cs-primary)] uppercase tracking-wider">
+                  <span className="font-semibold text-[var(--cs-primary)] capitalize">
                     #{idx + 1} · {ev.type.replaceAll('_', ' ')}
                   </span>
                   <span className="text-[var(--cs-muted)] tabular-nums">

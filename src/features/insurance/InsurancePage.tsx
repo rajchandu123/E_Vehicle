@@ -1,7 +1,6 @@
 import { FileUp, Plus, ShieldCheck } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { firestoreClaimRepo } from '../../data/firestoreRepositories';
@@ -92,7 +91,7 @@ export function InsurancePage() {
       setDocNames([]);
       setShowForm(false);
       addToast({
-        title: 'Claim submitted to Cloud Firestore',
+        title: 'EV insurance claim submitted',
         detail: `${created.insurerName} · ₹${created.estimatedAmountInr.toLocaleString()}`,
         tone: 'success',
       });
@@ -118,13 +117,11 @@ export function InsurancePage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>{activeVehicle.registrationNumber}</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)] font-mono-nums">
+            {activeVehicle.registrationNumber} · Battery &amp; Charger Protection
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Insurance &amp; FNOL Claims Tracker
+            EV Insurance &amp; Claims
           </h1>
         </div>
 
@@ -271,7 +268,7 @@ export function InsurancePage() {
           <p className="text-xs text-[var(--cs-muted)]">Loading claims...</p>
         ) : claims.length === 0 ? (
           <div className="p-6 rounded-[16px] bg-[var(--cs-surface-2)] text-sm text-[var(--cs-muted)]">
-            No insurance claims recorded for {activeVehicle.make} {activeVehicle.model}. Use &quot;File New Claim (FNOL)&quot; to submit a claim directly to your Cloud Firestore ledger.
+            No insurance claims recorded for {activeVehicle.make} {activeVehicle.model}. Use &quot;File New Claim (FNOL)&quot; to submit a claim directly to your vehicle record.
           </div>
         ) : (
           <div className="space-y-4">
@@ -293,7 +290,7 @@ export function InsurancePage() {
                     <span className="font-display text-lg font-bold text-[var(--cs-primary)]">
                       ₹{clm.estimatedAmountInr.toLocaleString()}
                     </span>
-                    <span className="block text-xs uppercase tracking-wider text-[var(--cs-secondary)] font-semibold">
+                    <span className="block text-xs capitalize text-[var(--cs-secondary)] font-semibold">
                       {clm.status.replaceAll('_', ' ')}
                     </span>
                   </div>

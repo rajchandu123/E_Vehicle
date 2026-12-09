@@ -1,7 +1,6 @@
 import { Check, LogOut, Pencil, Plus, Trash2, UserCheck } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { SEED_VEHICLES } from '../../data/seed/vehicles';
@@ -153,16 +152,14 @@ export function OnboardingPage() {
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>Profile &amp; Garage Setup</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            EV Driver Garage &amp; Account Setup
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Driver Profile &amp; Active EV
           </h1>
           <p className="text-sm text-[var(--cs-muted)] mt-1">
-            Your account profile and electric vehicles are persisted per user in Cloud Firestore.
+            Your driver profile, electric vehicles, and charging preferences sync automatically to your account.
           </p>
         </div>
 

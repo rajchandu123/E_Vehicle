@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { CardSkeleton } from '../../components/Skeleton';
 import { TonalCard } from '../../components/TonalCard';
@@ -55,6 +54,7 @@ export function ChargingPage() {
 
   const [refreshing, setRefreshing] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
+  const [selectedSegment, setSelectedSegment] = useState<string>('All');
   const [maxPriceInr, setMaxPriceInr] = useState<number>(30);
   const [minPowerKw, setMinPowerKw] = useState<number>(0);
   const [useMinRangeForSafety, setUseMinRangeForSafety] = useState(false);
@@ -80,18 +80,30 @@ export function ChargingPage() {
     }
   };
 
-  // Text search pre-filter (keeps compatibility & ranking deterministic)
+  const segments = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const st of stations) {
+      counts.set(st.corridorSegment, (counts.get(st.corridorSegment) ?? 0) + 1);
+    }
+    return ['All', ...Array.from(counts.keys())];
+  }, [stations]);
+
+  // Text search + highway segment pre-filter (keeps compatibility & ranking deterministic)
   const searchFilteredStations = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return stations;
-    return stations.filter(
-      (s) =>
+    return stations.filter((s) => {
+      if (selectedSegment !== 'All' && s.corridorSegment !== selectedSegment) {
+        return false;
+      }
+      if (!q) return true;
+      return (
         s.name.toLowerCase().includes(q) ||
         s.operator.toLowerCase().includes(q) ||
         s.corridorSegment.toLowerCase().includes(q) ||
         s.address.toLowerCase().includes(q)
-    );
-  }, [stations, searchQuery]);
+      );
+    });
+  }, [stations, searchQuery, selectedSegment]);
 
   // Run 3-step deterministic recommendation engine
   const report = useMemo(() => {
@@ -217,7 +229,7 @@ export function ChargingPage() {
           Add a Vehicle to Filter Live Chargers
         </h1>
         <p className="text-sm text-[var(--cs-muted)]">
-          Register an EV in your Cloud Firestore garage so ChargeSense can match connector types and reachable range.
+          Add an electric vehicle to your garage so ChargeSense can match plug types and reachable highway chargers.
         </p>
         <RippleButton variant="primary" onClick={() => navigate('/onboarding')}>
           Go to Profile &amp; EV Setup
@@ -232,26 +244,24 @@ export function ChargingPage() {
 
   return (
     <div className="space-y-6">
-      {/* Header & Live Overpass Sync */}
+      {/* Header & Live Corridor Sync */}
       <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
         <div>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--cs-muted)]">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--cs-muted)] font-mono-nums">
             <span>Bengaluru – Mysuru Corridor</span>
             <span aria-hidden="true">·</span>
-            <span>OpenStreetMap Overpass ({stations.length} stations)</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="live" />
+            <span>{stations.length} live charging hubs</span>
             {stationsFetchedAt && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="tabular-nums">
+                <span>
                   Synced {new Date(stationsFetchedAt).toLocaleTimeString()}
                 </span>
               </>
             )}
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Live Charging Map &amp; Reliability Explorer
+            Public EV Charging Map
           </h1>
           <p className="text-sm text-[var(--cs-muted)] mt-1 tabular-nums">
             Filtering real stations compatible with{' '}
@@ -382,6 +392,28 @@ export function ChargingPage() {
             </button>
           </div>
         </div>
+
+        {segments.length > 1 && (
+          <div className="pt-2 border-t border-[var(--cs-outline)] flex items-center gap-1.5 overflow-x-auto pb-0.5">
+            <span className="text-[11px] font-medium text-[var(--cs-muted)] whitespace-nowrap shrink-0 mr-1">
+              Corridor Hub:
+            </span>
+            {segments.map((seg) => (
+              <button
+                key={seg}
+                type="button"
+                onClick={() => setSelectedSegment(seg)}
+                className={`min-h-[32px] px-3 rounded-[8px] text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+                  selectedSegment === seg
+                    ? 'bg-[var(--cs-primary-container)] text-[var(--cs-primary)] border border-[var(--cs-primary)]/40'
+                    : 'bg-[var(--cs-surface-2)] text-[var(--cs-muted)] hover:text-[var(--cs-text)] border border-transparent'
+                }`}
+              >
+                {seg}
+              </button>
+            ))}
+          </div>
+        )}
 
         {preset === 'custom' && (
           <div className="pt-3 border-t border-[var(--cs-outline)] grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -630,7 +662,6 @@ export function ChargingPage() {
                   Compatible Stations ({report?.recommendations.length ?? 0})
                 </span>
               </h3>
-              <DemoLabel kind="live" />
             </div>
 
             {report && report.recommendations.length > 0 ? (

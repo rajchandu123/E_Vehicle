@@ -6,9 +6,8 @@ import {
   ShieldAlert,
   Thermometer,
   Unlock,
-  Zap,
 } from 'lucide-react';
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DemoLabel } from '../../components/DemoBadge';
 import { M3Switch } from '../../components/M3Switch';
@@ -20,6 +19,7 @@ import { useAppStore } from '../../store/useAppStore';
 export function VehicleControlPage() {
   const navigate = useNavigate();
   const { activeVehicle, controls, updateControl, addToast } = useAppStore();
+  const [imgFailed, setImgFailed] = useState(false);
 
   const triggerHornLights = () => {
     updateControl({ hornLightsActive: true });
@@ -57,7 +57,7 @@ export function VehicleControlPage() {
             <DemoLabel kind="simulated" />
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Vehicle Control Cockpit (Simulated Hardware)
+            EV Cockpit Controls (Simulated Hardware)
           </h1>
           <p className="text-sm text-[var(--cs-muted)] mt-1 max-w-2xl">
             Browsers cannot connect directly to an OEM CAN-bus or V2G inverter. All toggles below run on ChargeSense&apos;s deterministic state machine with safety guardrails.
@@ -67,6 +67,60 @@ export function VehicleControlPage() {
         <RippleButton variant="tonal" onClick={() => navigate('/about')}>
           Why Simulated?
         </RippleButton>
+      </div>
+
+      {/* Vehicle Cockpit Status Banner */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-5 relative rounded-[18px] overflow-hidden border border-[var(--cs-outline)] bg-[var(--cs-surface-2)] min-h-[190px]">
+          {!imgFailed ? (
+            <img
+              src="/src/assets/images/vehicle_studio_profile_1795544359107.jpg"
+              alt={`${activeVehicle.make} ${activeVehicle.model} cockpit telemetry preview`}
+              referrerPolicy="no-referrer"
+              onError={() => setImgFailed(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <Car className="w-10 h-10 text-[var(--cs-primary)]" />
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-4 flex flex-col justify-end text-white">
+            <span className="font-mono-nums text-[11px] text-white/80">
+              {activeVehicle.registrationNumber} · {controls.otaVersion}
+            </span>
+            <p className="font-display text-base font-semibold">
+              {activeVehicle.make} {activeVehicle.model}
+            </p>
+          </div>
+        </div>
+
+        <TonalCard className="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-4 items-center font-mono-nums">
+          <div>
+            <span className="text-xs text-[var(--cs-muted)] block">Cabin Lock</span>
+            <span className="font-display text-lg font-bold text-[var(--cs-text)] mt-0.5 block">
+              {controls.locked ? 'Locked' : 'Unlocked'}
+            </span>
+          </div>
+          <div>
+            <span className="text-xs text-[var(--cs-muted)] block">Drive Mode</span>
+            <span className="font-display text-lg font-bold capitalize text-[var(--cs-primary)] mt-0.5 block">
+              {controls.driveMode}
+            </span>
+          </div>
+          <div>
+            <span className="text-xs text-[var(--cs-muted)] block">Charge Cap</span>
+            <span className="font-display text-lg font-bold text-[var(--cs-text)] mt-0.5 block">
+              {controls.chargeLimitPercent}%
+            </span>
+          </div>
+          <div>
+            <span className="text-xs text-[var(--cs-muted)] block">Cabin Target</span>
+            <span className="font-display text-lg font-bold text-[var(--cs-text)] mt-0.5 block">
+              {controls.climatePreconditioning ? `${controls.targetCabinTempC}°C` : 'Off'}
+            </span>
+          </div>
+        </TonalCard>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -145,7 +199,7 @@ export function VehicleControlPage() {
           />
 
           <div>
-            <div className="flex justify-between text-xs mb-1 tabular-nums">
+            <div className="flex justify-between text-xs mb-1 font-mono-nums">
               <span className="text-[var(--cs-muted)]">Target Cabin Temp</span>
               <span className="font-semibold">{controls.targetCabinTempC}°C</span>
             </div>
@@ -165,16 +219,16 @@ export function VehicleControlPage() {
             <span className="block text-xs text-[var(--cs-muted)] mb-1.5">
               Drive Mode {controls.valetMode ? '(Locked to Eco by Valet)' : ''}
             </span>
-            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[14px] bg-[var(--cs-surface-2)]">
+            <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[10px] bg-[var(--cs-surface-2)]">
               {(['eco', 'city', 'sport'] as DriveMode[]).map((mode) => (
                 <button
                   key={mode}
                   type="button"
                   disabled={controls.valetMode && mode !== 'eco'}
                   onClick={() => updateControl({ driveMode: mode })}
-                  className={`min-h-[36px] rounded-[10px] text-xs font-medium capitalize cursor-pointer disabled:opacity-40 ${
+                  className={`min-h-[36px] rounded-[8px] text-xs font-medium capitalize cursor-pointer disabled:opacity-40 ${
                     controls.driveMode === mode
-                      ? 'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)]'
+                      ? 'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)] font-semibold'
                       : 'text-[var(--cs-muted)]'
                   }`}
                 >
@@ -195,7 +249,7 @@ export function VehicleControlPage() {
                   regenLevel: e.target.value as SimulatedVehicleControls['regenLevel'],
                 })
               }
-              className="w-full min-h-[40px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-xs"
+              className="w-full min-h-[40px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-xs"
             >
               <option value="low">Low (Coasting)</option>
               <option value="medium">Medium</option>
@@ -216,7 +270,7 @@ export function VehicleControlPage() {
           </div>
 
           <div>
-            <div className="flex justify-between text-xs mb-1 tabular-nums">
+            <div className="flex justify-between text-xs mb-1 font-mono-nums">
               <span className="text-[var(--cs-muted)]">AC/DC Charge Limit</span>
               <span className="font-semibold text-[var(--cs-primary)]">
                 {controls.chargeLimitPercent}%
@@ -256,12 +310,12 @@ export function VehicleControlPage() {
             description="Automatically disables V2L"
           />
 
-          <div className="p-3 rounded-[14px] bg-[var(--cs-surface-2)] text-xs text-[var(--cs-muted)] flex items-center justify-between">
+          <div className="p-3 rounded-[10px] bg-[var(--cs-surface-2)] text-xs text-[var(--cs-muted)] flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Car className="w-3.5 h-3.5" />
               Firmware
             </span>
-            <span className="font-mono text-[var(--cs-text)]">{controls.otaVersion}</span>
+            <span className="font-mono-nums text-[var(--cs-text)]">{controls.otaVersion}</span>
           </div>
         </TonalCard>
       </div>

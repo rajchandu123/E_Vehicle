@@ -10,7 +10,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { firestoreTripRepo } from '../../data/firestoreRepositories';
@@ -85,7 +84,7 @@ export function AnalyticsPage() {
       });
       setTrips((prev) => [created, ...prev]);
       setShowAdd(false);
-      addToast({ title: 'Trip logged to Cloud Firestore', tone: 'success' });
+      addToast({ title: 'Trip saved to energy log', tone: 'success' });
     } catch (err) {
       addToast({
         title: 'Unable to log trip',
@@ -118,13 +117,11 @@ export function AnalyticsPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>{activeVehicle.make} {activeVehicle.model}</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            {activeVehicle.make} {activeVehicle.model} · Energy &amp; Running Costs
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Trips &amp; Efficiency Analytics
+            EV Energy &amp; Trip Costs
           </h1>
         </div>
 
@@ -250,20 +247,20 @@ export function AnalyticsPage() {
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={[...trips].reverse()}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
-                <XAxis dataKey="destination" stroke="#94A3B8" fontSize={12} />
-                <YAxis stroke="#94A3B8" fontSize={12} />
+                <XAxis dataKey="destination" stroke="#8B98A8" fontSize={12} />
+                <YAxis stroke="#8B98A8" fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#12161C',
+                    backgroundColor: '#0F1318',
                     border: '1px solid rgba(255,255,255,0.14)',
-                    borderRadius: '12px',
+                    borderRadius: '10px',
                     fontSize: '12px',
                   }}
                 />
                 <Bar
                   dataKey="avgEfficiencyWhKm"
                   name="Efficiency (Wh/km)"
-                  fill="#8DA6FF"
+                  fill="#22E59B"
                   radius={[8, 8, 0, 0]}
                 />
               </BarChart>

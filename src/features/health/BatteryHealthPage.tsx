@@ -10,7 +10,6 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { firestoreBatteryRepo } from '../../data/firestoreRepositories';
@@ -25,6 +24,7 @@ export function BatteryHealthPage() {
   const [snapshots, setSnapshots] = useState<BatteryHealthSnapshot[]>([]);
   const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
+  const [packImgFailed, setPackImgFailed] = useState(false);
 
   const [month, setMonth] = useState(
     new Date().toLocaleDateString('en-IN', { month: 'short', year: '2-digit' })
@@ -79,14 +79,14 @@ export function BatteryHealthPage() {
       setSnapshots((prev) => [...prev, created]);
       setShowAdd(false);
       addToast({
-        title: 'Battery snapshot saved to Cloud Firestore',
+        title: 'Battery health snapshot saved',
         detail: `${sohPercent}% SoH · ${cycles} cycles`,
         tone: 'success',
       });
     } catch (err) {
       addToast({
         title: 'Failed to save snapshot',
-        detail: err instanceof Error ? err.message : 'Firestore error',
+        detail: err instanceof Error ? err.message : 'Unable to save snapshot',
         tone: 'error',
       });
     } finally {
@@ -109,13 +109,11 @@ export function BatteryHealthPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>{activeVehicle.make} {activeVehicle.model}</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            {activeVehicle.make} {activeVehicle.model} · Pack Telemetry
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Battery Health &amp; Degradation
+            High-Voltage Battery Pack &amp; SoH
           </h1>
         </div>
 
@@ -125,41 +123,67 @@ export function BatteryHealthPage() {
         </RippleButton>
       </div>
 
-      {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 tabular-nums">
-        <TonalCard padding="sm" className="space-y-1">
-          <span className="text-xs text-[var(--cs-muted)] flex items-center gap-1.5">
-            <BatteryCharging className="w-4 h-4 text-[var(--cs-primary)]" />
-            Reported State of Health
-          </span>
-          <p className="font-display text-3xl font-bold text-[var(--cs-primary)]">
-            {activeVehicle.sohPercent}%
-          </p>
-          <p className="text-xs text-[var(--cs-muted)]">
-            {(activeVehicle.usableKwh * (activeVehicle.sohPercent / 100)).toFixed(1)} kWh effective capacity
-          </p>
-        </TonalCard>
+      {/* Pack Architecture Visual + KPI Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+        <div className="lg:col-span-5 relative rounded-[18px] overflow-hidden border border-[var(--cs-outline)] bg-[var(--cs-surface-2)] min-h-[200px]">
+          {!packImgFailed ? (
+            <img
+              src="/src/assets/images/ev_skateboard_pack_1796644632968.jpg"
+              alt="EV skateboard battery pack and thermal cooling array"
+              referrerPolicy="no-referrer"
+              onError={() => setPackImgFailed(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center">
+              <BatteryCharging className="w-10 h-10 text-[var(--cs-primary)]" />
+            </div>
+          )}
+          <div className="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/85 via-black/40 to-transparent text-white">
+            <p className="font-mono-nums text-[11px] text-white/80">
+              Nominal {activeVehicle.nominalKwh} kWh · Usable {activeVehicle.usableKwh} kWh
+            </p>
+            <p className="font-display text-sm font-semibold">
+              {activeVehicle.make} {activeVehicle.model} High-Voltage Pack
+            </p>
+          </div>
+        </div>
 
-        <TonalCard padding="sm" className="space-y-1">
-          <span className="text-xs text-[var(--cs-muted)] flex items-center gap-1.5">
-            <TrendingDown className="w-4 h-4 text-[var(--cs-secondary)]" />
-            Equivalent Full Cycles
-          </span>
-          <p className="font-display text-3xl font-bold">
-            {activeVehicle.cycleCount}
-          </p>
-          <p className="text-xs text-[var(--cs-muted)]">
-            Odometer: {activeVehicle.odometerKm.toLocaleString()} km
-          </p>
-        </TonalCard>
+        <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 font-mono-nums">
+          <TonalCard padding="sm" className="space-y-1 flex flex-col justify-between">
+            <span className="text-xs text-[var(--cs-muted)] flex items-center gap-1.5">
+              <BatteryCharging className="w-4 h-4 text-[var(--cs-primary)]" />
+              State of Health
+            </span>
+            <p className="font-display text-3xl font-bold text-[var(--cs-primary)]">
+              {activeVehicle.sohPercent}%
+            </p>
+            <p className="text-xs text-[var(--cs-muted)]">
+              {(activeVehicle.usableKwh * (activeVehicle.sohPercent / 100)).toFixed(1)} kWh effective capacity
+            </p>
+          </TonalCard>
 
-        <TonalCard padding="sm" className="space-y-1">
-          <span className="text-xs text-[var(--cs-muted)]">Logged Snapshots</span>
-          <p className="font-display text-3xl font-bold">{snapshots.length}</p>
-          <p className="text-xs text-[var(--cs-muted)]">
-            Stored in Cloud Firestore
-          </p>
-        </TonalCard>
+          <TonalCard padding="sm" className="space-y-1 flex flex-col justify-between">
+            <span className="text-xs text-[var(--cs-muted)] flex items-center gap-1.5">
+              <TrendingDown className="w-4 h-4 text-[var(--cs-secondary)]" />
+              Full Cycles
+            </span>
+            <p className="font-display text-3xl font-bold">
+              {activeVehicle.cycleCount}
+            </p>
+            <p className="text-xs text-[var(--cs-muted)]">
+              Odometer: {activeVehicle.odometerKm.toLocaleString()} km
+            </p>
+          </TonalCard>
+
+          <TonalCard padding="sm" className="space-y-1 flex flex-col justify-between">
+            <span className="text-xs text-[var(--cs-muted)]">SoH Snapshots</span>
+            <p className="font-display text-3xl font-bold">{snapshots.length}</p>
+            <p className="text-xs text-[var(--cs-muted)]">
+              Synced to your EV record
+            </p>
+          </TonalCard>
+        </div>
       </div>
 
       {showAdd && (
@@ -177,7 +201,7 @@ export function BatteryHealthPage() {
                 required
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                className="w-full min-h-[42px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm"
+                className="w-full min-h-[42px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm"
               />
             </div>
             <div>
@@ -192,7 +216,7 @@ export function BatteryHealthPage() {
                 required
                 value={sohPercent}
                 onChange={(e) => setSohPercent(Number(e.target.value))}
-                className="w-full min-h-[42px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm tabular-nums"
+                className="w-full min-h-[42px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm font-mono-nums"
               />
             </div>
             <div>
@@ -206,7 +230,7 @@ export function BatteryHealthPage() {
                 required
                 value={dcFastRatio}
                 onChange={(e) => setDcFastRatio(Number(e.target.value))}
-                className="w-full min-h-[42px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm tabular-nums"
+                className="w-full min-h-[42px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm font-mono-nums"
               />
             </div>
             <div>
@@ -220,7 +244,7 @@ export function BatteryHealthPage() {
                 required
                 value={avgTempC}
                 onChange={(e) => setAvgTempC(Number(e.target.value))}
-                className="w-full min-h-[42px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm tabular-nums"
+                className="w-full min-h-[42px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm font-mono-nums"
               />
             </div>
             <div>
@@ -234,12 +258,12 @@ export function BatteryHealthPage() {
                 required
                 value={cycles}
                 onChange={(e) => setCycles(Number(e.target.value))}
-                className="w-full min-h-[42px] px-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm tabular-nums"
+                className="w-full min-h-[42px] px-3 rounded-[10px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)] text-sm font-mono-nums"
               />
             </div>
             <div className="sm:col-span-2 lg:col-span-5 flex justify-end">
               <RippleButton type="submit" variant="primary" disabled={saving}>
-                {saving ? 'Saving...' : 'Save Snapshot to Firestore'}
+                {saving ? 'Saving...' : 'Save Health Snapshot'}
               </RippleButton>
             </div>
           </form>
@@ -254,7 +278,7 @@ export function BatteryHealthPage() {
         {loading ? (
           <p className="text-xs text-[var(--cs-muted)]">Loading snapshots...</p>
         ) : snapshots.length === 0 ? (
-          <div className="p-6 rounded-[16px] bg-[var(--cs-surface-2)] text-sm text-[var(--cs-muted)]">
+          <div className="p-6 rounded-[12px] bg-[var(--cs-surface-2)] text-sm text-[var(--cs-muted)]">
             No calibration snapshots logged yet for this vehicle. Click &quot;Log SoH Snapshot&quot; above to record your first real battery diagnostic check.
           </div>
         ) : (
@@ -262,13 +286,13 @@ export function BatteryHealthPage() {
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={snapshots}>
                 <CartesianGrid strokeDasharray="3 3" stroke="rgba(148,163,184,0.18)" />
-                <XAxis dataKey="month" stroke="#94A3B8" fontSize={12} />
-                <YAxis domain={[80, 100]} stroke="#94A3B8" fontSize={12} />
+                <XAxis dataKey="month" stroke="#8B98A8" fontSize={12} />
+                <YAxis domain={[80, 100]} stroke="#8B98A8" fontSize={12} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#12161C',
+                    backgroundColor: '#0F1318',
                     border: '1px solid rgba(255,255,255,0.14)',
-                    borderRadius: '12px',
+                    borderRadius: '10px',
                     fontSize: '12px',
                   }}
                 />
@@ -276,8 +300,8 @@ export function BatteryHealthPage() {
                   type="monotone"
                   dataKey="sohPercent"
                   name="SoH %"
-                  stroke="#3DEBB0"
-                  fill="#3DEBB0"
+                  stroke="#22E59B"
+                  fill="#22E59B"
                   fillOpacity={0.18}
                   strokeWidth={2.5}
                 />

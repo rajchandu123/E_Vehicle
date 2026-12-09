@@ -84,9 +84,9 @@ export function ChargingMap({
         w.location.lng,
       ]);
       L.polyline(latlngs, {
-        color: '#8DA6FF',
+        color: '#6C9BFF',
         weight: 3,
-        opacity: 0.55,
+        opacity: 0.6,
         dashArray: '6 8',
       }).addTo(group);
     }
@@ -95,10 +95,10 @@ export function ChargingMap({
     if (rangeBand.likelyKm > 0) {
       L.circle([origin.lat, origin.lng], {
         radius: rangeBand.likelyKm * 1000,
-        color: '#3DEBB0',
+        color: '#22E59B',
         weight: 1.5,
-        opacity: 0.55,
-        fillColor: '#3DEBB0',
+        opacity: 0.6,
+        fillColor: '#22E59B',
         fillOpacity: 0.06,
       }).addTo(group);
     }
@@ -106,10 +106,10 @@ export function ChargingMap({
     if (rangeBand.minKm > 0) {
       L.circle([origin.lat, origin.lng], {
         radius: rangeBand.minKm * 1000,
-        color: '#FFC876',
+        color: '#F5B841',
         weight: 1,
         dashArray: '4 6',
-        opacity: 0.5,
+        opacity: 0.55,
         fill: false,
       }).addTo(group);
     }
@@ -119,7 +119,7 @@ export function ChargingMap({
       radius: 8,
       color: '#FFFFFF',
       weight: 2.5,
-      fillColor: '#8DA6FF',
+      fillColor: '#6C9BFF',
       fillOpacity: 1,
     })
       .bindTooltip('Vehicle Origin (Bengaluru)', { direction: 'top' })
@@ -156,16 +156,16 @@ export function ChargingMap({
 
       const fillColor =
         rec.availableCompatibleBays === 0
-          ? '#FFC876'
+          ? '#F5B841'
           : rec.reliability.score >= 80
-          ? '#3DEBB0'
-          : '#8DA6FF';
+          ? '#22E59B'
+          : '#6C9BFF';
 
       const marker = L.circleMarker(
         [rec.station.location.lat, rec.station.location.lng],
         {
           radius: isSelected ? 11 : isTop || isFallback ? 9 : 7,
-          color: isSelected ? '#FFFFFF' : '#0B0D10',
+          color: isSelected ? '#FFFFFF' : '#07090C',
           weight: isSelected ? 3 : 2,
           fillColor,
           fillOpacity: 0.95,
@@ -225,15 +225,15 @@ export function ChargingMap({
       <div className="absolute top-3 left-3 right-3 z-[400] flex flex-wrap items-center justify-between gap-2 pointer-events-none">
         <div className="pointer-events-auto flex items-center gap-3 px-3.5 py-2 rounded-[14px] bg-[var(--cs-surface-1)]/92 backdrop-blur-md border border-[var(--cs-outline)] text-xs tabular-nums shadow-sm">
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#3DEBB0] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#22E59B] inline-block" />
             <span>High trust</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#8DA6FF] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#6C9BFF] inline-block" />
             <span>Compatible</span>
           </span>
           <span className="flex items-center gap-1.5">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFC876] inline-block" />
+            <span className="w-2.5 h-2.5 rounded-full bg-[#F5B841] inline-block" />
             <span>Busy</span>
           </span>
           {showExcluded && (

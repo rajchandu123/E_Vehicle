@@ -36,13 +36,13 @@ export function RippleButton({
     setRipples((prev) => [...prev, { id, x, y, size: sizePx }]);
     setTimeout(() => {
       setRipples((prev) => prev.filter((r) => r.id !== id));
-    }, 500);
+    }, 440);
     onClick?.(e);
   };
 
   const variantClasses = {
     primary:
-      'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)] hover:brightness-105',
+      'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)] hover:brightness-105 font-semibold',
     secondary:
       'bg-[var(--cs-secondary-container)] text-[var(--cs-secondary)] border border-[var(--cs-outline)] hover:brightness-110',
     tonal:
@@ -54,10 +54,10 @@ export function RippleButton({
   };
 
   const sizeClasses = {
-    sm: 'min-h-[40px] px-3.5 py-1.5 text-xs rounded-[14px]',
-    md: 'min-h-[42px] px-4 py-2 text-sm rounded-[16px]',
-    lg: 'min-h-[48px] px-6 py-2.5 text-sm rounded-[18px]',
-    car: 'min-h-[56px] px-7 py-3.5 text-base rounded-[20px]',
+    sm: 'min-h-[40px] px-4 py-2 text-xs rounded-[10px]',
+    md: 'min-h-[42px] px-5 py-2 text-sm rounded-[12px]',
+    lg: 'min-h-[48px] px-6 py-2.5 text-sm rounded-[12px]',
+    car: 'min-h-[56px] px-7 py-3.5 text-base rounded-[16px]',
   };
 
   return (

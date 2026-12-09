@@ -28,7 +28,7 @@ export function TonalCard({
 
   return (
     <section
-      className={`${bgMap[tone]} ${padMap[padding]} rounded-[22px] border border-[var(--cs-outline)] transition-colors duration-150 ${className}`}
+      className={`${bgMap[tone]} ${padMap[padding]} rounded-[18px] border border-[var(--cs-outline)] transition-colors duration-150 ${className}`}
     >
       {children}
     </section>

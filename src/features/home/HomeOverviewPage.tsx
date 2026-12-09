@@ -42,6 +42,7 @@ export function HomeOverviewPage() {
   } = useAppStore();
 
   const [addingTpl, setAddingTpl] = useState(false);
+  const [vehicleImgFailed, setVehicleImgFailed] = useState(false);
 
   const report = useMemo(() => {
     if (!activeVehicle || !rangeBand || stations.length === 0) return null;
@@ -78,12 +79,14 @@ export function HomeOverviewPage() {
     return (
       <div className="space-y-6">
         <div>
-          <DemoLabel kind="cloud" />
+          <span className="text-xs font-medium text-[var(--cs-primary)]">
+            EV Garage Setup
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
             Welcome, {activeUser?.name ?? 'Driver'}
           </h1>
           <p className="text-sm text-[var(--cs-muted)] mt-1">
-            Add your first electric vehicle to your Cloud Firestore garage to activate range bands, connector filtering, and trip planning.
+            Add your electric vehicle to unlock live range estimation, compatible port filtering, and NH-275 corridor stop planning.
           </p>
         </div>
 
@@ -122,27 +125,28 @@ export function HomeOverviewPage() {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
+      {/* EV Header & Drivetrain Metadata */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--cs-muted)]">
             <span>{activeUser?.name ?? 'Driver'}</span>
             <span aria-hidden="true">·</span>
-            <span>{activeVehicle.registrationNumber}</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="cloud" />
+            <span className="font-mono-nums">{activeVehicle.registrationNumber}</span>
             {weather && (
               <>
                 <span aria-hidden="true">·</span>
-                <span className="inline-flex items-center gap-1 text-[var(--cs-text)] tabular-nums">
+                <span className="inline-flex items-center gap-1 text-[var(--cs-text)] font-mono-nums">
                   <CloudSun className="w-3.5 h-3.5 text-[var(--cs-primary)]" />
-                  {weather.temperatureC}°C corridor ambient
+                  {weather.temperatureC}°C outside
                 </span>
               </>
             )}
           </div>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            {activeVehicle.make} {activeVehicle.model}
+            {activeVehicle.make} {activeVehicle.model}{' '}
+            <span className="text-[var(--cs-muted)] font-medium text-lg sm:text-xl">
+              {activeVehicle.variant}
+            </span>
           </h1>
         </div>
 
@@ -152,7 +156,7 @@ export function HomeOverviewPage() {
             size="sm"
             onClick={trigger55PercentDemo}
           >
-            Set 55% Scenario
+            Check 55% Battery
           </RippleButton>
           <RippleButton
             variant="tonal"
@@ -164,14 +168,44 @@ export function HomeOverviewPage() {
         </div>
       </div>
 
-      {/* Primary Focal Anchor: SoC Ring + Deterministic Range Band Controls */}
+      {/* EV Powertrain Spec Strip */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 font-mono-nums text-xs">
+        <div className="px-4 py-3 rounded-[12px] bg-[var(--cs-surface-1)] border border-[var(--cs-outline)]">
+          <span className="text-[var(--cs-muted)] block">Usable Battery Pack</span>
+          <span className="font-display text-base font-bold text-[var(--cs-text)] mt-0.5 block">
+            {activeVehicle.usableKwh} kWh
+          </span>
+        </div>
+        <div className="px-4 py-3 rounded-[12px] bg-[var(--cs-surface-1)] border border-[var(--cs-outline)]">
+          <span className="text-[var(--cs-muted)] block">Rated Consumption</span>
+          <span className="font-display text-base font-bold text-[var(--cs-text)] mt-0.5 block">
+            {activeVehicle.efficiencyWhPerKm} Wh/km
+          </span>
+        </div>
+        <div className="px-4 py-3 rounded-[12px] bg-[var(--cs-surface-1)] border border-[var(--cs-outline)]">
+          <span className="text-[var(--cs-muted)] block">Peak DC / AC Charge</span>
+          <span className="font-display text-base font-bold text-[var(--cs-text)] mt-0.5 block">
+            {activeVehicle.maxDcChargeKw} / {activeVehicle.maxAcChargeKw} kW
+          </span>
+        </div>
+        <div className="px-4 py-3 rounded-[12px] bg-[var(--cs-surface-1)] border border-[var(--cs-outline)]">
+          <span className="text-[var(--cs-muted)] block">Charge Ports</span>
+          <span className="font-display text-base font-bold text-[var(--cs-primary)] mt-0.5 block truncate">
+            {activeVehicle.connectors.join(' · ')}
+          </span>
+        </div>
+      </div>
+
+      {/* Primary Focal Anchor: EV Instrument Dial + Scenario Controls */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
         <TonalCard className="lg:col-span-7 flex flex-col justify-between gap-6">
           <div className="flex items-center justify-between gap-2">
             <h2 className="font-display text-lg font-semibold">
               Reachable Range Band
             </h2>
-            <DemoLabel kind="deterministic" />
+            <span className="text-xs text-[var(--cs-muted)] font-mono-nums">
+              {rangeInput.safetyBufferPercent ?? 20}% reserve active
+            </span>
           </div>
 
           <div className="flex flex-col sm:flex-row items-center gap-6">
@@ -180,31 +214,32 @@ export function HomeOverviewPage() {
               likelyKm={rangeBand.likelyKm}
               minKm={rangeBand.minKm}
               maxKm={rangeBand.maxKm}
+              usableEnergyKwh={rangeBand.usableEnergyKwh}
             />
 
             <div className="flex-1 w-full space-y-4">
-              <div className="grid grid-cols-3 gap-3 text-center sm:text-left">
-                <div className="p-3 rounded-[14px] bg-[var(--cs-surface-2)]">
+              <div className="grid grid-cols-3 gap-3 text-center sm:text-left font-mono-nums">
+                <div className="p-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)]">
                   <span className="text-[11px] text-[var(--cs-muted)] block">
                     Conservative
                   </span>
-                  <span className="font-display text-xl font-bold tabular-nums text-[var(--cs-text)]">
+                  <span className="font-display text-xl font-bold text-[var(--cs-text)]">
                     {rangeBand.minKm} km
                   </span>
                 </div>
-                <div className="p-3 rounded-[14px] bg-[var(--cs-primary-container)]">
+                <div className="p-3 rounded-[12px] bg-[var(--cs-primary-container)] border border-[var(--cs-primary)]/30">
                   <span className="text-[11px] text-[var(--cs-primary)] block">
                     Likely
                   </span>
-                  <span className="font-display text-xl font-bold tabular-nums text-[var(--cs-primary)]">
+                  <span className="font-display text-xl font-bold text-[var(--cs-primary)]">
                     {rangeBand.likelyKm} km
                   </span>
                 </div>
-                <div className="p-3 rounded-[14px] bg-[var(--cs-surface-2)]">
+                <div className="p-3 rounded-[12px] bg-[var(--cs-surface-2)] border border-[var(--cs-outline)]">
                   <span className="text-[11px] text-[var(--cs-muted)] block">
                     Optimistic
                   </span>
-                  <span className="font-display text-xl font-bold tabular-nums text-[var(--cs-text)]">
+                  <span className="font-display text-xl font-bold text-[var(--cs-text)]">
                     {rangeBand.maxKm} km
                   </span>
                 </div>
@@ -214,9 +249,8 @@ export function HomeOverviewPage() {
                 {rangeBand.explanation}
               </p>
 
-              {/* Factor impacts */}
               {rangeBand.factors.length > 0 && (
-                <div className="pt-2 border-t border-[var(--cs-outline)] flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--cs-muted)] tabular-nums">
+                <div className="pt-2.5 border-t border-[var(--cs-outline)] flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-[var(--cs-muted)] font-mono-nums">
                   {rangeBand.factors.map((f) => (
                     <span key={f.label}>
                       {f.label}:{' '}
@@ -247,7 +281,7 @@ export function HomeOverviewPage() {
 
           <div className="space-y-4">
             <div>
-              <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <div className="flex justify-between text-xs mb-1.5 font-mono-nums">
                 <label htmlFor="soc-slider" className="text-[var(--cs-muted)]">
                   Battery SoC Input
                 </label>
@@ -269,7 +303,7 @@ export function HomeOverviewPage() {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <div className="flex justify-between text-xs mb-1.5 font-mono-nums">
                 <label htmlFor="speed-slider" className="text-[var(--cs-muted)]">
                   Average Cruise Speed
                 </label>
@@ -291,7 +325,7 @@ export function HomeOverviewPage() {
             </div>
 
             <div>
-              <div className="flex justify-between text-xs mb-1.5 tabular-nums">
+              <div className="flex justify-between text-xs mb-1.5 font-mono-nums">
                 <label htmlFor="buffer-slider" className="text-[var(--cs-muted)]">
                   Safety Reserve Buffer
                 </label>
@@ -318,15 +352,15 @@ export function HomeOverviewPage() {
               <span className="block text-xs text-[var(--cs-muted)] mb-1.5">
                 Drive Mode
               </span>
-              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[14px] bg-[var(--cs-surface-2)]">
+              <div className="grid grid-cols-3 gap-1.5 p-1 rounded-[10px] bg-[var(--cs-surface-2)]">
                 {(['eco', 'city', 'sport'] as DriveMode[]).map((mode) => (
                   <button
                     key={mode}
                     type="button"
                     onClick={() => updateRangeInput({ driveMode: mode })}
-                    className={`min-h-[36px] rounded-[10px] text-xs font-medium capitalize cursor-pointer transition-colors ${
+                    className={`min-h-[36px] rounded-[8px] text-xs font-medium capitalize cursor-pointer transition-colors ${
                       rangeInput.driveMode === mode
-                        ? 'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)]'
+                        ? 'bg-[var(--cs-primary)] text-[var(--cs-primary-ink)] font-semibold'
                         : 'text-[var(--cs-muted)] hover:text-[var(--cs-text)]'
                     }`}
                   >
@@ -359,14 +393,13 @@ export function HomeOverviewPage() {
               <h2 className="font-display text-lg font-semibold">
                 Top Compatible &amp; Reachable Chargers
               </h2>
-              <DemoLabel kind="live" />
             </div>
-            <p className="text-xs text-[var(--cs-muted)] mt-0.5 tabular-nums">
+            <p className="text-xs text-[var(--cs-muted)] mt-0.5 font-mono-nums">
               {report
                 ? `${report.summary} (${report.computationMs} ms)`
                 : stationsError
                 ? stationsError
-                : 'Loading live OpenStreetMap Overpass stations...'}
+                : 'Loading live corridor charging stations...'}
             </p>
           </div>
 
@@ -399,7 +432,7 @@ export function HomeOverviewPage() {
                 className="py-4 first:pt-1 last:pb-1 flex flex-col md:flex-row md:items-center justify-between gap-4"
               >
                 <div className="space-y-1 min-w-0">
-                  <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)] tabular-nums">
+                  <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)] font-mono-nums">
                     <span>0{idx + 1}</span>
                     <span aria-hidden="true">·</span>
                     <span>{rec.station.corridorSegment}</span>
@@ -416,7 +449,7 @@ export function HomeOverviewPage() {
                   </p>
                 </div>
 
-                <div className="flex items-center gap-5 shrink-0 tabular-nums">
+                <div className="flex items-center gap-5 shrink-0 font-mono-nums">
                   <div className="text-right">
                     <span className="text-[11px] text-[var(--cs-muted)] block">
                       Reliability
@@ -446,7 +479,7 @@ export function HomeOverviewPage() {
             ))}
           </div>
         ) : (
-          <div className="p-5 rounded-[16px] bg-[var(--cs-error-container)] flex items-start gap-3">
+          <div className="p-5 rounded-[12px] bg-[var(--cs-error-container)] flex items-start gap-3">
             <AlertTriangle className="w-5 h-5 text-[var(--cs-error)] shrink-0 mt-0.5" />
             <div>
               <p className="text-sm font-semibold text-[var(--cs-error)]">
@@ -462,34 +495,32 @@ export function HomeOverviewPage() {
         )}
       </TonalCard>
 
-      {/* Vehicle Health & Quick Actions Strip */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <TonalCard tone="surface-2" padding="sm" className="space-y-1.5">
+      {/* EV Health, Corridor Reachability & Vehicle Showcase */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-stretch">
+        <TonalCard tone="surface-1" padding="sm" className="space-y-1.5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-[var(--cs-muted)]">
             <span className="flex items-center gap-1.5">
               <BatteryCharging className="w-4 h-4 text-[var(--cs-primary)]" />
-              Battery SoH
+              Battery Pack SoH
             </span>
-            <DemoLabel kind="cloud" />
           </div>
-          <p className="font-display text-2xl font-bold tabular-nums">
+          <p className="font-display font-mono-nums text-2xl font-bold">
             {activeVehicle.sohPercent}%
           </p>
-          <p className="text-xs text-[var(--cs-muted)] tabular-nums">
+          <p className="text-xs text-[var(--cs-muted)] font-mono-nums">
             {activeVehicle.cycleCount} eq. cycles ·{' '}
             {activeVehicle.odometerKm.toLocaleString()} km
           </p>
         </TonalCard>
 
-        <TonalCard tone="surface-2" padding="sm" className="space-y-1.5">
+        <TonalCard tone="surface-1" padding="sm" className="space-y-1.5 flex flex-col justify-between">
           <div className="flex items-center justify-between text-xs text-[var(--cs-muted)]">
             <span className="flex items-center gap-1.5">
               <Compass className="w-4 h-4 text-[var(--cs-secondary)]" />
               Bengaluru → Mysuru
             </span>
-            <DemoLabel kind="deterministic" />
           </div>
-          <p className="font-display text-2xl font-bold tabular-nums">
+          <p className="font-display font-mono-nums text-2xl font-bold">
             143 km
           </p>
           <p className="text-xs text-[var(--cs-muted)]">
@@ -499,24 +530,39 @@ export function HomeOverviewPage() {
           </p>
         </TonalCard>
 
-        <TonalCard tone="surface-2" padding="sm" className="space-y-1.5">
-          <div className="flex items-center justify-between text-xs text-[var(--cs-muted)]">
-            <span className="flex items-center gap-1.5">
+        <div className="relative rounded-[18px] overflow-hidden border border-[var(--cs-outline)] bg-[var(--cs-surface-2)] min-h-[120px]">
+          {!vehicleImgFailed ? (
+            <img
+              src="/src/assets/images/vehicle_studio_profile_1795544359107.jpg"
+              alt={`${activeVehicle.make} ${activeVehicle.model} studio profile`}
+              referrerPolicy="no-referrer"
+              onError={() => setVehicleImgFailed(true)}
+              className="w-full h-full object-cover"
+            />
+          ) : (
+            <div className="p-4 flex items-center gap-2 text-xs text-[var(--cs-muted)]">
               <ShieldCheck className="w-4 h-4 text-[var(--cs-primary)]" />
-              Platform Transparency
+              <span>Transparency &amp; EV Digital Passport</span>
+            </div>
+          )}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 flex flex-col justify-end">
+            <span className="text-[11px] text-white/80">
+              EV Ownership Ledger
             </span>
+            <div className="flex items-center justify-between gap-2 mt-0.5">
+              <span className="font-display text-sm font-semibold text-white">
+                SHA-256 Digital Passport
+              </span>
+              <button
+                type="button"
+                onClick={() => navigate('/app/passport')}
+                className="text-xs font-medium text-[#22E59B] hover:underline whitespace-nowrap cursor-pointer"
+              >
+                Open →
+              </button>
+            </div>
           </div>
-          <p className="text-sm font-semibold text-[var(--cs-text)]">
-            Live OSM, OSRM, Open-Meteo &amp; Cloud Firestore
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/about')}
-            className="text-xs font-medium text-[var(--cs-primary)] hover:underline cursor-pointer"
-          >
-            Read About &amp; Limitations →
-          </button>
-        </TonalCard>
+        </div>
       </div>
     </div>
   );

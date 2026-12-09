@@ -1,6 +1,5 @@
 import { ShieldAlert, Wrench } from 'lucide-react';
 import React, { useMemo, useState } from 'react';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { computeReliability } from '../../domain/reliability';
@@ -55,13 +54,11 @@ export function AdminPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-          <span>Corridor Network Operations</span>
-          <span aria-hidden="true">·</span>
-          <DemoLabel kind="cloud" />
-        </div>
+        <span className="text-xs text-[var(--cs-muted)]">
+          Bengaluru – Mysuru Network Uptime
+        </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-          Corridor Station Operations &amp; Reliability Audit
+          Corridor Charger Status &amp; Reports
         </h1>
       </div>
 
@@ -94,7 +91,7 @@ export function AdminPage() {
           </p>
         </TonalCard>
         <TonalCard padding="sm">
-          <span className="text-xs text-[var(--cs-muted)]">Firestore Check-Ins</span>
+          <span className="text-xs text-[var(--cs-muted)]">Driver Check-Ins</span>
           <p className="font-display text-2xl font-bold mt-1">
             {summary.totalCheckIns}
           </p>

@@ -10,7 +10,6 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { M3Switch } from '../../components/M3Switch';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
@@ -148,9 +147,9 @@ export function TripPlannerPage() {
 
     if (lineCoords.length > 1) {
       const polyline = L.polyline(lineCoords, {
-        color: '#3DEBB0',
+        color: '#22E59B',
         weight: 4,
-        opacity: 0.85,
+        opacity: 0.88,
       }).addTo(group);
       map.fitBounds(polyline.getBounds(), { padding: [36, 36] });
     }
@@ -162,7 +161,7 @@ export function TripPlannerPage() {
         radius: 8,
         color: '#FFFFFF',
         weight: 2.5,
-        fillColor: '#8DA6FF',
+        fillColor: '#6C9BFF',
         fillOpacity: 1,
       })
         .bindTooltip(`Start: ${corridor.source}`, { direction: 'top' })
@@ -173,7 +172,7 @@ export function TripPlannerPage() {
         radius: 8,
         color: '#FFFFFF',
         weight: 2.5,
-        fillColor: '#3DEBB0',
+        fillColor: '#22E59B',
         fillOpacity: 1,
       })
         .bindTooltip(`Destination: ${corridor.destination}`, { direction: 'top' })
@@ -184,9 +183,9 @@ export function TripPlannerPage() {
       for (const stop of plan.stops) {
         L.circleMarker([stop.station.location.lat, stop.station.location.lng], {
           radius: 10,
-          color: '#0B0D10',
+          color: '#07090C',
           weight: 2.5,
-          fillColor: '#FFC876',
+          fillColor: '#F5B841',
           fillOpacity: 1,
         })
           .bindTooltip(
@@ -227,7 +226,7 @@ export function TripPlannerPage() {
         ecoScore,
       });
       addToast({
-        title: 'Trip logged to Cloud Firestore',
+        title: 'Trip saved to your EV log',
         detail: `${corridor.source} → ${corridor.destination} (${plan.totalDistanceKm} km)`,
         tone: 'success',
       });
@@ -247,7 +246,7 @@ export function TripPlannerPage() {
       <TonalCard className="max-w-lg space-y-3">
         <h1 className="font-display text-xl font-bold">Add an EV First</h1>
         <p className="text-sm text-[var(--cs-muted)]">
-          Trip planning requires an active electric vehicle in your Cloud Firestore garage.
+          Trip planning requires an active electric vehicle in your EV garage.
         </p>
         <RippleButton variant="primary" onClick={() => navigate('/onboarding')}>
           Open Profile &amp; EV Setup
@@ -260,13 +259,11 @@ export function TripPlannerPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>OSRM Road Routing + Deterministic Charging Stops</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="live" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            Highway Elevation, Weather &amp; Fast-Charge Stops
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Corridor Trip Planner
+            EV Trip &amp; Stop Planner
           </h1>
         </div>
 

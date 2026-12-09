@@ -9,7 +9,6 @@ import {
 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { M3Switch } from '../../components/M3Switch';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
@@ -128,13 +127,11 @@ export function ServicesPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>OpenStreetMap Workshops + Cloud Firestore Bookings</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="live" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            Bengaluru – Mysuru Corridor Workshops &amp; Flatbed Dispatch
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            EV Service Centres &amp; Roadside Request
+            EV Service Centres &amp; Roadside Assist
           </h1>
         </div>
 

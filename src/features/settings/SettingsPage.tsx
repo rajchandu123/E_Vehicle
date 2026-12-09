@@ -1,7 +1,6 @@
 import { LogOut, Moon, Settings as SettingsIcon, Sun } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { RecommendationPreset } from '../../domain/types';
@@ -65,11 +64,9 @@ export function SettingsPage() {
   return (
     <div className="space-y-6">
       <div>
-        <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-          <span>Workspace &amp; Account Preferences</span>
-          <span aria-hidden="true">·</span>
-          <DemoLabel kind="cloud" />
-        </div>
+        <span className="text-xs text-[var(--cs-muted)]">
+          EV Cockpit &amp; Account Preferences
+        </span>
         <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
           Settings &amp; Privacy
         </h1>
@@ -79,7 +76,7 @@ export function SettingsPage() {
         <TonalCard className="space-y-5">
           <h2 className="font-display text-lg font-semibold flex items-center gap-2">
             <SettingsIcon className="w-4 h-4 text-[var(--cs-primary)]" />
-            <span>Driver Defaults (Cloud Firestore)</span>
+            <span>EV Range &amp; Ranking Defaults</span>
           </h2>
 
           <form onSubmit={handleSave} className="space-y-4">
@@ -132,7 +129,7 @@ export function SettingsPage() {
             </div>
 
             <RippleButton type="submit" variant="primary" disabled={saving}>
-              {saving ? 'Saving...' : 'Save Cloud Preferences'}
+              {saving ? 'Saving...' : 'Save Preferences'}
             </RippleButton>
           </form>
         </TonalCard>
@@ -171,7 +168,7 @@ export function SettingsPage() {
 
           <div className="pt-4 border-t border-[var(--cs-outline)] space-y-3">
             <p className="text-xs text-[var(--cs-muted)]">
-              Signed in as <strong className="text-[var(--cs-text)]">{activeUser?.email}</strong>. All vehicle, trip, claim, and passport records are isolated to your Firebase UID.
+              Signed in as <strong className="text-[var(--cs-text)]">{activeUser?.email}</strong>. Your vehicles, trip logs, insurance claims, and digital passport are stored privately under your account.
             </p>
             <div className="flex flex-wrap gap-2.5">
               <RippleButton

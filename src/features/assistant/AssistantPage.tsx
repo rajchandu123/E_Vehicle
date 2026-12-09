@@ -1,7 +1,6 @@
 import { Bot, Send, Sparkles } from 'lucide-react';
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DemoLabel } from '../../components/DemoBadge';
 import { RippleButton } from '../../components/RippleButton';
 import { TonalCard } from '../../components/TonalCard';
 import { SEED_FAQS } from '../../data/seed/records';
@@ -217,13 +216,11 @@ export function AssistantPage() {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 text-xs text-[var(--cs-muted)]">
-            <span>Server-Side Gemini AI + Deterministic Engine</span>
-            <span aria-hidden="true">·</span>
-            <DemoLabel kind="live" />
-          </div>
+          <span className="text-xs text-[var(--cs-muted)]">
+            Grounded in Your EV Specs &amp; Live Corridor Chargers
+          </span>
           <h1 className="font-display text-2xl sm:text-3xl font-bold tracking-tight mt-1">
-            Grounded EV Intelligence Assistant
+            ChargeSense EV Assistant
           </h1>
         </div>
       </div>
@@ -283,9 +280,9 @@ export function AssistantPage() {
 
               {turn.citations && turn.citations.length > 0 && (
                 <div className="pt-2 border-t border-[var(--cs-outline)] space-y-1">
-                  <span className="text-[11px] uppercase tracking-wider text-[var(--cs-muted)] flex items-center gap-1">
+                  <span className="text-xs font-medium text-[var(--cs-muted)] flex items-center gap-1">
                     <Sparkles className="w-3 h-3 text-[var(--cs-primary)]" />
-                    Deterministic Citations ({turn.citations.length})
+                    Verified EV &amp; Station Sources ({turn.citations.length})
                   </span>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                     {turn.citations.slice(0, 4).map((c) => (
